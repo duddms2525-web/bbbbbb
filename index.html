@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>동네 블로그 라이터</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F7F4EC; --ink:#1F2420; --ink-soft:#585F55;
+    --green:#1B8F55; --green-deep:#146A40; --highlight:#FFE477;
+    --line:#DAD4C2; --card:#FFFFFF; --red:#B8483C; --amber:#B8853C;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Noto Sans KR',sans-serif;line-height:1.6;}
+  .wrap{max-width:1200px;margin:0 auto;padding:32px 20px 80px;}
+  header{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:6px;flex-wrap:wrap;}
+  h1{font-family:'Noto Serif KR',serif;font-weight:700;font-size:28px;margin:0;letter-spacing:-0.01em;}
+  .pin{color:var(--green-deep);}
+  .sub{color:var(--ink-soft);font-size:14px;margin:0 0 24px;}
+  .grid{display:grid;grid-template-columns:400px 1fr;gap:24px;align-items:start;}
+  @media (max-width:960px){.grid{grid-template-columns:1fr;}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:16px;}
+  .section-title{font-family:'Noto Serif KR',serif;font-weight:700;font-size:15px;margin:0 0 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .section-title .mini-btn{font-family:'Noto Sans KR',sans-serif;font-size:11.5px;font-weight:500;color:var(--green-deep);cursor:pointer;background:#EAF6EF;border:1px solid #CFE9DA;border-radius:12px;padding:3px 9px;}
+  .chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+  .chip{padding:7px 12px;border:1.5px solid var(--line);border-radius:20px;background:#fff;cursor:pointer;font-size:12.5px;color:var(--ink-soft);font-weight:500;}
+  .chip.active{border-color:var(--green);background:#EAF6EF;color:var(--green-deep);font-weight:700;}
+  label{display:block;font-size:12.5px;font-weight:500;color:var(--ink-soft);margin:12px 0 5px;}
+  label:first-of-type{margin-top:0;}
+  input[type=text], textarea, select{width:100%;padding:9px 11px;border:1.5px solid var(--line);border-radius:7px;font-family:inherit;font-size:13.5px;background:#FCFBF8;color:var(--ink);}
+  input[type=text]:focus, textarea:focus, select:focus{outline:none;border-color:var(--green);background:#fff;}
+  textarea{resize:vertical;min-height:56px;}
+  .hint{font-size:11.5px;color:#8A8577;margin-top:4px;}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .photo-zone{border:1.5px dashed var(--line);border-radius:8px;padding:14px;text-align:center;cursor:pointer;background:#FCFBF8;font-size:12.5px;color:var(--ink-soft);}
+  .photo-zone:hover{border-color:var(--green);}
+  .thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+  .thumb{position:relative;width:56px;height:56px;border-radius:6px;overflow:hidden;border:1px solid var(--line);}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+  .thumb button{position:absolute;top:1px;right:1px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:50%;width:16px;height:16px;font-size:10px;cursor:pointer;}
+  .gen-btn{width:100%;margin-top:16px;padding:13px;border:none;border-radius:8px;background:var(--green);color:#fff;font-size:14.5px;font-weight:700;cursor:pointer;font-family:'Noto Serif KR',serif;}
+  .gen-btn:hover{background:var(--green-deep);}
+  .gen-btn:disabled{background:#B7C3B9;cursor:default;}
+  .ghost-btn{width:100%;padding:11px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink-soft);font-size:13px;font-weight:600;cursor:pointer;margin-bottom:10px;}
+  .ghost-btn:hover{border-color:var(--green);color:var(--green-deep);}
+  .topic-list{display:flex;flex-direction:column;gap:6px;margin-top:10px;}
+  .topic-item{border:1px solid var(--line);border-radius:7px;padding:9px 11px;cursor:pointer;background:#FCFBF8;font-size:12.5px;}
+  .topic-item:hover{border-color:var(--green);}
+  .topic-item b{font-size:13px;}
+  .topic-item .reason{color:#8A8577;font-size:11.5px;margin-top:2px;}
+  .history-list{display:flex;flex-direction:column;gap:6px;max-height:180px;overflow-y:auto;}
+  .history-item{padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-size:12px;cursor:pointer;background:#FCFBF8;display:flex;justify-content:space-between;gap:8px;}
+  .history-item:hover{border-color:var(--green);}
+  .history-item span:last-child{color:#8A8577;white-space:nowrap;}
+  .empty-note{font-size:12.5px;color:#8A8577;}
+
+  .gauge-row{display:flex;gap:12px;margin-bottom:16px;flex-wrap:wrap;}
+  .gauge{flex:1;min-width:110px;background:#FCFBF8;border:1px solid var(--line);border-radius:8px;padding:10px 13px;}
+  .gauge .label{font-size:11px;color:var(--ink-soft);margin-bottom:4px;}
+  .gauge .val{font-family:'Noto Serif KR',serif;font-weight:700;font-size:18px;}
+  .gauge .val.ok{color:var(--green-deep);}
+  .gauge .val.warn{color:var(--red);}
+  .checklist{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;font-size:12.5px;}
+  .check-item{display:flex;align-items:center;gap:8px;}
+  .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+  .dot.on{background:var(--green);} .dot.off{background:var(--red);} .dot.warn{background:var(--amber);}
+  .title-cands{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
+  .title-opt{border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;font-size:14.5px;font-family:'Noto Serif KR',serif;font-weight:600;}
+  .title-opt.selected{border-color:var(--green);background:#EAF6EF;color:var(--green-deep);}
+  .post-title{font-family:'Noto Serif KR',serif;font-weight:700;font-size:22px;margin:0 0 14px;padding-bottom:14px;border-bottom:2px solid var(--ink);}
+  .post-body{font-size:15.5px;}
+  .post-body h3{font-family:'Noto Serif KR',serif;color:var(--green-deep);font-size:17px;margin:24px 0 10px;}
+  .post-body p{margin:0 0 14px;}
+  .kw-hl{background:linear-gradient(180deg,transparent 60%, var(--highlight) 60%);font-weight:500;}
+  .kw-b{font-weight:700;color:var(--ink);}
+  .kw-u{text-decoration:underline;text-decoration-color:var(--green);text-decoration-thickness:2px;}
+  .hashtags{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0;}
+  .hashtags span{background:#F1EFE6;border:1px solid var(--line);color:var(--green-deep);border-radius:14px;padding:4px 10px;font-size:12px;}
+  .filename-box{background:#FCFBF8;border:1px solid var(--line);border-radius:7px;padding:10px 12px;font-size:12.5px;color:var(--ink-soft);margin:10px 0;}
+  .placeholder{color:#A6A192;font-size:14px;text-align:center;padding:70px 20px;}
+  .btn-row{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap;}
+  .btn-row button{padding:9px 15px;border-radius:7px;border:1.5px solid var(--line);background:#fff;font-size:12.5px;cursor:pointer;font-weight:500;color:var(--ink-soft);}
+  .btn-row button:hover{border-color:var(--green);color:var(--green-deep);}
+  .btn-row button.primary{background:var(--green);border-color:var(--green);color:#fff;}
+  .btn-row button.primary:hover{background:var(--green-deep);}
+  .img-suggest{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+  .img-suggest a{font-size:12px;padding:6px 12px;border-radius:20px;background:#EAF6EF;color:var(--green-deep);text-decoration:none;border:1px solid #CFE9DA;}
+  .loading{display:flex;align-items:center;gap:10px;color:var(--ink-soft);font-size:14px;padding:60px 20px;justify-content:center;}
+  .spinner{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--green);border-radius:50%;animation:spin .7s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .err{background:#FCEDEB;border:1px solid #E8B9B0;color:var(--red);padding:12px 14px;border-radius:7px;font-size:13px;margin-top:14px;}
+  .tip-box{background:#FBF6E9;border:1px solid #EAD9A0;border-radius:8px;padding:12px 14px;font-size:12px;color:#7A6420;margin-top:8px;}
+  .warn-box{background:#FCEDEB;border:1px solid #E8B9B0;border-radius:8px;padding:10px 12px;font-size:12px;color:var(--red);margin-bottom:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1><span class="pin">📍</span> 동네 블로그 라이터</h1></header>
+  <p class="sub">업체 정보를 한 번 등록해두면, 매번 그 정보를 재사용해서 지역 키워드 상위노출용 초안을 만들어드려요.</p>
+
+  <div class="grid">
+    <!-- LEFT -->
+    <div>
+      <div class="card">
+        <div class="section-title">업체 정보 <span class="mini-btn" onclick="saveProfile()">저장</span></div>
+        <label>상호명</label>
+        <input type="text" id="p-name" placeholder="예: 어뮤징잉글리시">
+        <label>업종</label>
+        <div class="chip-row" id="cat-chips"></div>
+        <input type="text" id="p-category-custom" placeholder="업종 직접 입력 (예: 카페, 미용실, 반찬가게...)" style="display:none;margin-top:4px;">
+        <div class="two-col">
+          <div><label>지역/동네</label><input type="text" id="p-region" placeholder="예: 해운대구 반여동"></div>
+          <div><label>전화번호 (선택)</label><input type="text" id="p-phone" placeholder="선택"></div>
+        </div>
+        <label>주소 (선택)</label>
+        <input type="text" id="p-address" placeholder="선택">
+        <label>네이버 블로그 ID (선택 — '바로 열기' 버튼용)</label>
+        <input type="text" id="p-blogid" placeholder="예: amusingenglish">
+        <label>강점 / 특징</label>
+        <textarea id="p-strengths" placeholder="예: 원장이 직접 커리큘럼 설계, 소수정예, 5년 운영, 즐거움이 먼저라는 교육철학"></textarea>
+        <label>말투 참고 (선택)</label>
+        <textarea id="p-tone-ref" placeholder="기존에 쓰던 문장이나 원하는 말투 예시를 붙여넣으면 그 느낌을 참고해서 써드려요"></textarea>
+        <label>자주 쓰는 해시태그 (선택, 쉼표로 구분)</label>
+        <input type="text" id="p-hashtags" placeholder="예: #반여동영어학원, #파닉스">
+      </div>
+
+      <div class="card">
+        <div class="section-title">글 종류</div>
+        <div class="chip-row">
+          <div class="chip active" id="mode-business" onclick="setMode('business')">🏢 업체 홍보글</div>
+          <div class="chip" id="mode-daily" onclick="setMode('daily')">☕ 일상 글</div>
+        </div>
+        <label>말투</label>
+        <div class="chip-row">
+          <div class="chip active" id="tone-friendly" onclick="setTone('friendly')">친근하고 발랄하게</div>
+          <div class="chip" id="tone-trust" onclick="setTone('trust')">차분하고 신뢰감 있게</div>
+          <div class="chip" id="tone-expert" onclick="setTone('expert')">전문적이고 정보 중심</div>
+        </div>
+
+        <button class="ghost-btn" onclick="suggestTopics()" id="suggest-btn">💡 오늘 쓸 주제 추천받기</button>
+        <div class="topic-list" id="topic-list"></div>
+
+        <label>핵심 키워드</label>
+        <input type="text" id="in-keyword" placeholder="예: 반여동 영어학원">
+        <div class="hint">네이버에 실제로 검색될 법한 문구 그대로.</div>
+        <label>보조 키워드 (쉼표로 구분)</label>
+        <input type="text" id="in-subkw" placeholder="예: 초등영어, 파닉스">
+        <label>오늘의 소재 / 메모</label>
+        <textarea id="in-notes" placeholder="예: 이번 주 파닉스 수업에서 있었던 일, 신규 원생 상담 포인트 등"></textarea>
+
+        <label>사진 업로드 (선택)</label>
+        <div class="photo-zone" onclick="document.getElementById('file-input').click()">사진을 올리면 그 사진에 어울리는 문장을 넣어드려요<br>클릭해서 선택</div>
+        <input type="file" id="file-input" accept="image/*" multiple style="display:none" onchange="handleFiles(event)">
+        <div class="thumbs" id="thumbs"></div>
+
+        <button class="gen-btn" id="gen-btn" onclick="generatePost()">✍️ 블로그 글 생성하기</button>
+      </div>
+
+      <div class="card">
+        <div class="section-title">최근 생성 글</div>
+        <div class="history-list" id="history-list"><div class="empty-note">아직 생성한 글이 없어요.</div></div>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="card" id="output-card">
+      <div class="placeholder" id="placeholder">
+        왼쪽에 업체 정보를 저장하고, 주제를 추천받거나 키워드를 입력한 뒤 [블로그 글 생성하기]를 눌러주세요.
+      </div>
+      <div id="result" style="display:none;">
+        <div id="warn-wrap"></div>
+        <div class="gauge-row">
+          <div class="gauge"><div class="label">키워드 밀도</div><div class="val" id="g-density">-</div></div>
+          <div class="gauge"><div class="label">예상 체류시간</div><div class="val" id="g-time">-</div></div>
+          <div class="gauge"><div class="label">글자 수</div><div class="val" id="g-chars">-</div></div>
+        </div>
+        <div class="checklist" id="checklist"></div>
+        <div class="title-cands" id="title-cands"></div>
+        <div id="post-title" class="post-title"></div>
+        <div id="post-body" class="post-body"></div>
+        <div class="hashtags" id="hashtags"></div>
+        <div class="filename-box" id="filename-box" style="display:none;"></div>
+        <div id="img-suggest-wrap"></div>
+        <div class="btn-row">
+          <button onclick="copyPlain()">📋 텍스트 복사</button>
+          <button onclick="copyRich()">🎨 서식 포함 복사</button>
+          <button class="primary" onclick="openNaverWrite()">➜ 네이버 블로그 글쓰기 열기</button>
+        </div>
+        <div class="tip-box">직접 열기 버튼을 누르면 네이버 블로그 글쓰기 화면이 새 탭으로 열려요. 로그인과 붙여넣기, 발행은 직접 진행해주세요 — 계정 로그인이나 자동 발행은 이 도구에서 대신 처리하지 않아요 (아래 설명 참고).</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let photos = [];
+let mode = 'business';
+let tone = 'friendly';
+let titles = [];
+let selectedTitleIdx = 0;
+let lastRawBody = '';
+let lastKeyword = '';
+let recentKeywords = [];
+
+const CATEGORIES = ['영어학원','청소업체','카페','미용실','기타'];
+const AD_WORDS = ['업계 1위','국내 최고','무조건','100% 효과','최저가 보장','완벽한','최고의 선택','전국 1등','타의 추종을 불허'];
+
+function renderCatChips(){
+  const wrap = document.getElementById('cat-chips');
+  wrap.innerHTML = '';
+  CATEGORIES.forEach(c=>{
+    const el = document.createElement('div');
+    el.className = 'chip';
+    el.textContent = c;
+    el.dataset.cat = c;
+    el.onclick = ()=>selectCategory(c);
+    wrap.appendChild(el);
+  });
+  selectCategory('영어학원');
+}
+function selectCategory(c){
+  document.querySelectorAll('#cat-chips .chip').forEach(el=>el.classList.toggle('active', el.dataset.cat===c));
+  document.getElementById('p-category-custom').style.display = (c==='기타') ? 'block' : 'none';
+}
+function getCategory(){
+  const active = document.querySelector('#cat-chips .chip.active');
+  const c = active ? active.dataset.cat : '영어학원';
+  if(c==='기타') return document.getElementById('p-category-custom').value || '기타 업종';
+  return c;
+}
+
+function setMode(m){
+  mode = m;
+  document.getElementById('mode-business').classList.toggle('active', m==='business');
+  document.getElementById('mode-daily').classList.toggle('active', m==='daily');
+}
+function setTone(t){
+  tone = t;
+  ['friendly','trust','expert'].forEach(k=>document.getElementById('tone-'+k).classList.toggle('active', k===t));
+}
+
+function handleFiles(e){
+  Array.from(e.target.files).forEach(f=>{
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      photos.push({name:f.name, mediaType:f.type, data:reader.result.split(',')[1], preview:reader.result});
+      renderThumbs();
+    };
+    reader.readAsDataURL(f);
+  });
+  e.target.value = '';
+}
+function renderThumbs(){
+  const wrap = document.getElementById('thumbs');
+  wrap.innerHTML = '';
+  photos.forEach((p,i)=>{
+    const div = document.createElement('div');
+    div.className = 'thumb';
+    div.innerHTML = `<img src="${p.preview}"><button onclick="removePhoto(${i})">×</button>`;
+    wrap.appendChild(div);
+  });
+}
+function removePhoto(i){ photos.splice(i,1); renderThumbs(); }
+
+function getProfile(){
+  return {
+    name: document.getElementById('p-name').value,
+    category: getCategory(),
+    region: document.getElementById('p-region').value,
+    phone: document.getElementById('p-phone').value,
+    address: document.getElementById('p-address').value,
+    blogId: document.getElementById('p-blogid').value,
+    strengths: document.getElementById('p-strengths').value,
+    toneRef: document.getElementById('p-tone-ref').value,
+    hashtags: document.getElementById('p-hashtags').value
+  };
+}
+function setProfileFields(p){
+  document.getElementById('p-name').value = p.name || '';
+  document.getElementById('p-region').value = p.region || '';
+  document.getElementById('p-phone').value = p.phone || '';
+  document.getElementById('p-address').value = p.address || '';
+  document.getElementById('p-blogid').value = p.blogId || '';
+  document.getElementById('p-strengths').value = p.strengths || '';
+  document.getElementById('p-tone-ref').value = p.toneRef || '';
+  document.getElementById('p-hashtags').value = p.hashtags || '';
+  if(p.category){
+    if(CATEGORIES.includes(p.category)) selectCategory(p.category);
+    else { selectCategory('기타'); document.getElementById('p-category-custom').value = p.category; }
+  }
+}
+async function saveProfile(){
+  try{
+    await window.storage.set('profile', JSON.stringify(getProfile()), false);
+    const btn = document.querySelector('.mini-btn');
+    const orig = btn.textContent; btn.textContent = '저장됨 ✓';
+    setTimeout(()=>btn.textContent = orig, 1200);
+  }catch(e){}
+}
+async function loadProfile(){
+  try{
+    const r = await window.storage.get('profile', false);
+    if(r) setProfileFields(JSON.parse(r.value));
+  }catch(e){}
+}
+
+function buildProfileBlock(p){
+  return `상호명: ${p.name || '(미입력)'}\n업종: ${p.category}\n지역: ${p.region || '(미입력)'}\n강점/특징: ${p.strengths || '(미입력)'}\n${p.toneRef ? '말투 참고 문장(이 톤을 참고해서 써줘, 그대로 베끼지는 말고): '+p.toneRef.slice(0,300) : ''}`;
+}
+
+function toneInstruction(){
+  if(tone==='friendly') return '친근하고 발랄한, 아이/고객을 향한 애정이 느껴지는 톤. 이모티콘을 자연스럽게 섞어도 좋음.';
+  if(tone==='trust') return '차분하고 신뢰감 있는 톤. 과장 없이 담백하게, 전문가가 조곤조곤 설명하듯.';
+  return '전문적이고 정보 중심의 톤. 데이터나 구체적 근거를 들어 설명하듯.';
+}
+
+function buildSystemPrompt(){
+  const modeGuide = mode==='business'
+    ? `이 글은 업체(사업주)가 직접 자기 사업을 소개/홍보하기 위해 쓰는 글입니다. 고객이 남긴 후기나 체험단 글이 아닙니다 — "저희 학원은", "저희 업체에서는" 같은 사업자 시점을 유지하세요.`
+    : `이 글은 업체 계정으로 올리는 일상/에세이 성격의 글입니다. 직접적인 홍보나 키워드 반복보다는 자연스러운 이야기, 일상, 노하우 공유 위주로 쓰고, 브랜드는 은근하게만 드러나면 됩니다.`;
+  return `당신은 한국 소상공인을 위한 네이버 블로그 전문 카피라이터입니다. 아래 원칙을 모두 지켜 글을 작성하세요.
+
+${modeGuide}
+
+작성 원칙:
+1. 분량은 2000~2600자 내외로 충분히 정보성 있게. 너무 짧으면 안 됨.
+2. 제목 후보를 3개 만들 것. 각각 핵심 키워드를 자연스럽게 포함하되 25~40자, 서로 다른 각도(정보형/공감형/궁금증 유발형)로.
+3. 도입부 첫 2~3문장에 핵심 키워드를 자연스럽게 1회 포함하고, 검색한 사람의 상황/고민에 바로 공감하며 시작.
+4. 본문은 소제목 4~6개(##소제목## 형식)로 구조화하고, 실제로 유용한 정보(팁, 비교, 과정 설명, 배경지식)를 충분히 담아 "체류시간"이 길어지도록 작성. 마지막 소제목은 "자주 묻는 질문"으로 Q&A 2~3개.
+5. 핵심 키워드와 보조 키워드를 본문 전체에 자연스럽게 2~4회씩 분산 배치. 기계적 반복 금지, 문맥 속에 자연스럽게.
+6. 특정 동네 지명, 인근 랜드마크, 구체적 디테일(운영 연차, 사례 등)을 섞어 지역 전문성 신호를 줄 것.
+7. 톤: ${toneInstruction()} "업계 1위", "무조건", "100% 효과", "완벽한" 같은 과장 광고 문구는 쓰지 말 것 — 과장 없이 신뢰가 가는 문장이 실제로 더 잘 읽히고 검색 품질 평가에도 유리함.
+8. 중요한 문장 1~2곳은 **이렇게** bold, 짧은 핵심 문구는 ==이렇게== 형광펜, 한 군데 정도는 __이렇게__ 밑줄로 강조. 이모티콘은 소제목이나 문단 사이에 자연스럽게 1~3개 정도만.
+9. 1인칭 사업주 톤으로, 문장 길이를 다양하게 섞고 약간의 구어체와 개인적 디테일을 넣어 AI가 쓴 것처럼 보이지 않게 할 것.
+10. 사진이 첨부된 경우 사진 속 장면을 본문 중 자연스러운 지점에서 실제로 언급.
+11. 글 마지막에 부담스럽지 않은 자연스러운 행동 유도(문의/방문 안내)로 마무리. 일상 글 모드일 경우 이 부분은 생략하거나 아주 가볍게.
+12. 출력 형식 (다른 설명 없이 아래 형식만):
+제목1: ...
+제목2: ...
+제목3: ...
+---
+(본문, ##소제목## 포함)
+---
+해시태그: #태그1 #태그2 ... (10~15개, 지역+업종+세부주제 조합으로)
+사진 파일명 추천: 파일명1.jpg, 파일명2.jpg (키워드를 포함한 SEO 친화적 파일명 2~3개, 사진이 없어도 추천)`;
+}
+
+function buildUserPrompt(profile, keyword, subkw, notes){
+  let txt = buildProfileBlock(profile) + `\n\n핵심 키워드: ${keyword}\n보조 키워드: ${subkw || '(없음)'}\n오늘의 소재/메모: ${notes || '(없음)'}\n\n위 정보로 네이버 블로그 포스팅 초안을 작성해줘.`;
+  if(photos.length === 0){
+    txt += `\n\n첨부된 사진은 없어. 출력 마지막에 "이미지 추천 검색어: " 뒤에 무료 스톡 사진 사이트에서 검색하면 좋을 영어 검색어 3개를 쉼표로 구분해서 적어줘.`;
+  }
+  return txt;
+}
+
+async function callClaude(system, userContent, maxTokens){
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({model:'claude-sonnet-4-6', max_tokens: maxTokens||2600, system:system, messages:[{role:'user', content:userContent}]})
+  });
+  if(!res.ok) throw new Error('API 요청 실패 ('+res.status+')');
+  const data = await res.json();
+  return data.content.filter(b=>b.type==='text').map(b=>b.text).join('\n');
+}
+
+async function suggestTopics(){
+  const btn = document.getElementById('suggest-btn');
+  btn.disabled = true; btn.textContent = '추천 받는 중...';
+  try{
+    const profile = getProfile();
+    const sys = `당신은 로컬 소상공인 블로그 마케팅 기획자입니다. 오직 JSON 배열만 출력하세요. 다른 설명, 코드블록 없이 순수 JSON만.
+형식: [{"title":"글 후보 제목(짧게)","keyword":"핵심 키워드(지역+업종 조합)","reason":"이 주제를 추천하는 이유(15자 내외)"}]
+6개를 추천하되, 최근 이미 다룬 키워드(${recentKeywords.join(', ') || '없음'})와는 너무 겹치지 않게 다양한 각도로 제안하세요. ${mode==='daily' ? '일상/에세이형 소재 위주로.' : '업체 홍보에 도움되는 정보성 주제 위주로.'}`;
+    const userTxt = buildProfileBlock(profile);
+    const raw = await callClaude(sys, [{type:'text', text:userTxt}], 800);
+    const jsonMatch = raw.match(/\[[\s\S]*\]/);
+    const items = JSON.parse(jsonMatch ? jsonMatch[0] : raw);
+    const wrap = document.getElementById('topic-list');
+    wrap.innerHTML = '';
+    items.forEach(it=>{
+      const div = document.createElement('div');
+      div.className = 'topic-item';
+      div.innerHTML = `<b>${it.title}</b><div class="reason">키워드: ${it.keyword} · ${it.reason||''}</div>`;
+      div.onclick = ()=>{
+        document.getElementById('in-keyword').value = it.keyword;
+        document.getElementById('in-notes').value = it.title;
+      };
+      wrap.appendChild(div);
+    });
+  }catch(e){
+    document.getElementById('topic-list').innerHTML = `<div class="empty-note">추천을 불러오지 못했어요: ${e.message}</div>`;
+  }finally{
+    btn.disabled = false; btn.textContent = '💡 오늘 쓸 주제 추천받기';
+  }
+}
+
+function parseOutput(raw){
+  const parts = raw.split('---').map(s=>s.trim()).filter(Boolean);
+  const headBlock = raw.split('---')[0];
+  const titleMatches = [...headBlock.matchAll(/제목\d?:\s*(.+)/g)].map(m=>m[1].trim());
+  let body = parts.length >= 2 ? parts[1] : raw;
+  let tail = parts.length >= 3 ? parts[2] : '';
+  const hashMatch = (tail+'\n'+raw).match(/해시태그:\s*(.+)/);
+  const hashtags = hashMatch ? hashMatch[1].match(/#[^\s#]+/g) || [] : [];
+  const fileMatch = (tail+'\n'+raw).match(/사진 파일명 추천:\s*(.+)/);
+  const filenames = fileMatch ? fileMatch[1] : '';
+  const imgMatch = raw.match(/이미지 추천 검색어:\s*(.+)/);
+  return {titles: titleMatches.length?titleMatches:['(제목 없음)'], body, hashtags, filenames, imgSearch: imgMatch ? imgMatch[1] : ''};
+}
+
+function renderInline(text){
+  return text.replace(/==(.+?)==/g,'<span class="kw-hl">$1</span>')
+             .replace(/__(.+?)__/g,'<span class="kw-u">$1</span>')
+             .replace(/\*\*(.+?)\*\*/g,'<span class="kw-b">$1</span>');
+}
+function renderBody(body){
+  const parts = body.split(/##(.+?)##/g);
+  let html = '';
+  for(let i=0;i<parts.length;i++){
+    if(i % 2 === 1){ html += `<h3>${parts[i].trim()}</h3>`; }
+    else{
+      parts[i].split(/\n+/).filter(p=>p.trim()).forEach(p=>{ html += `<p>${renderInline(p.trim())}</p>`; });
+    }
+  }
+  return html;
+}
+function escapeReg(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+function buildChecklist(rawBody, title, keyword){
+  const cleanText = rawBody.replace(/==|\*\*|__|##/g,'');
+  const totalChars = cleanText.replace(/\s/g,'').length;
+  const kwRegex = new RegExp(escapeReg(keyword), 'g');
+  const kwCount = (cleanText.match(kwRegex) || []).length;
+  const density = totalChars ? ((kwCount * keyword.replace(/\s/g,'').length) / totalChars * 100) : 0;
+  const inTitle = title.includes(keyword) || keyword.split(' ').every(w=>title.includes(w));
+  const inIntro = cleanText.slice(0,300).includes(keyword);
+  const hasFAQ = /자주 묻는|FAQ/.test(rawBody);
+  const hasCTA = /문의|예약|상담|방문|전화/.test(rawBody);
+  const adHit = AD_WORDS.filter(w=>rawBody.includes(w));
+  const dupCount = recentKeywords.filter(k=>k===keyword).length;
+  const readMin = Math.max(1, Math.round(totalChars/450));
+
+  document.getElementById('g-density').textContent = density.toFixed(1)+'%';
+  document.getElementById('g-density').className = 'val ' + (density>=0.8 && density<=3.5 ? 'ok':'warn');
+  document.getElementById('g-time').textContent = '약 '+readMin+'분';
+  document.getElementById('g-time').className = 'val ok';
+  document.getElementById('g-chars').textContent = totalChars+'자';
+  document.getElementById('g-chars').className = 'val ' + (totalChars>=1800?'ok':'warn');
+
+  const items = [
+    {label:'제목에 핵심 키워드 포함', on:inTitle},
+    {label:'도입부(첫 300자)에 키워드 등장', on:inIntro},
+    {label:'키워드 밀도 적정 (0.8~3.5%)', on: density>=0.8 && density<=3.5},
+    {label:'분량 1800자 이상', on: totalChars>=1800},
+    {label:mode==='business' ? 'FAQ 포함 — 체류시간 ↑' : '자연스러운 스토리 구성', on: mode==='business'? hasFAQ : true},
+    {label:mode==='business' ? '문의/방문 유도 문구 포함' : '과도한 홍보 없이 담백함', on: mode==='business'? hasCTA : true},
+    {label:'과장 광고 표현 없음', on: adHit.length===0}
+  ];
+  document.getElementById('checklist').innerHTML = items.map(it=>
+    `<div class="check-item"><span class="dot ${it.on?'on':'off'}"></span>${it.label}</div>`).join('');
+
+  const warnWrap = document.getElementById('warn-wrap');
+  warnWrap.innerHTML = '';
+  if(adHit.length){
+    warnWrap.innerHTML += `<div class="warn-box">⚠ 과장 광고성 표현이 감지됐어요: ${adHit.join(', ')} — 직접 수정하시는 걸 권해요.</div>`;
+  }
+  if(dupCount >= 2){
+    warnWrap.innerHTML += `<div class="warn-box">⚠ 같은 핵심 키워드를 최근에도 여러 번 사용했어요. 계속 같은 키워드만 쓰면 유사 문서로 판단될 수 있어요 — 세부 키워드를 바꿔보세요.</div>`;
+  }
+}
+
+function renderTitles(titleList){
+  titles = titleList; selectedTitleIdx = 0;
+  const wrap = document.getElementById('title-cands');
+  wrap.innerHTML = '';
+  titleList.forEach((t,i)=>{
+    const div = document.createElement('div');
+    div.className = 'title-opt' + (i===0 ? ' selected':'');
+    div.textContent = t;
+    div.onclick = ()=>{ selectedTitleIdx = i; document.querySelectorAll('.title-opt').forEach((el,j)=>el.classList.toggle('selected', j===i)); document.getElementById('post-title').textContent = t; buildChecklist(lastRawBody, t, lastKeyword); };
+    wrap.appendChild(div);
+  });
+}
+
+function renderImageSuggestions(imgSearch){
+  const wrap = document.getElementById('img-suggest-wrap');
+  wrap.innerHTML = '';
+  if(imgSearch && photos.length===0){
+    const terms = imgSearch.split(',').map(t=>t.trim()).filter(Boolean);
+    const chips = terms.map(t=>`<a href="https://unsplash.com/s/photos/${encodeURIComponent(t)}" target="_blank" rel="noopener">Unsplash: ${t}</a>`).join('');
+    wrap.innerHTML = `<div class="hint" style="margin-bottom:6px;">사진이 없어서 무료 이미지 검색어를 추천해드려요 (핀터레스트 등은 저작권 문제로 직접 가져오지 않아요):</div><div class="img-suggest">${chips}</div>`;
+  }
+}
+
+async function generatePost(){
+  const profile = getProfile();
+  const keyword = document.getElementById('in-keyword').value.trim();
+  const subkw = document.getElementById('in-subkw').value;
+  const notes = document.getElementById('in-notes').value;
+  if(!keyword){ alert('핵심 키워드를 입력해주세요.'); return; }
+
+  const btn = document.getElementById('gen-btn');
+  btn.disabled = true; btn.textContent = '생성 중...';
+  document.getElementById('placeholder').style.display = 'none';
+  document.getElementById('result').style.display = 'none';
+  document.getElementById('output-card').querySelectorAll('.err').forEach(e=>e.remove());
+  const loadingDiv = document.createElement('div');
+  loadingDiv.className = 'loading'; loadingDiv.id = 'loading-el';
+  loadingDiv.innerHTML = '<div class="spinner"></div> 노출에 유리한 구조로 글을 작성하는 중...';
+  document.getElementById('output-card').appendChild(loadingDiv);
+
+  try{
+    const system = buildSystemPrompt();
+    const userText = buildUserPrompt(profile, keyword, subkw, notes);
+    const content = [{type:'text', text:userText}];
+    photos.forEach(p=>content.push({type:'image', source:{type:'base64', media_type:p.mediaType, data:p.data}}));
+    const raw = await callClaude(system, content, 3200);
+    const {titles: titleList, body, hashtags, filenames, imgSearch} = parseOutput(raw);
+
+    lastRawBody = body; lastKeyword = keyword;
+    recentKeywords.unshift(keyword); recentKeywords = recentKeywords.slice(0,6);
+
+    renderTitles(titleList);
+    document.getElementById('post-title').textContent = titleList[0];
+    document.getElementById('post-body').innerHTML = renderBody(body);
+    buildChecklist(body, titleList[0], keyword);
+    document.getElementById('hashtags').innerHTML = hashtags.map(h=>`<span>${h}</span>`).join('');
+    if(filenames){
+      document.getElementById('filename-box').style.display = 'block';
+      document.getElementById('filename-box').textContent = '📷 사진 파일명 추천: ' + filenames;
+    } else { document.getElementById('filename-box').style.display = 'none'; }
+    renderImageSuggestions(imgSearch);
+
+    document.getElementById('result').style.display = 'block';
+    document.getElementById('loading-el')?.remove();
+
+    saveHistory(titleList[0], keyword, raw);
+  }catch(err){
+    document.getElementById('loading-el')?.remove();
+    const errDiv = document.createElement('div');
+    errDiv.className = 'err';
+    errDiv.textContent = '글 생성 중 문제가 발생했어요: ' + err.message;
+    document.getElementById('output-card').appendChild(errDiv);
+    document.getElementById('placeholder').style.display = 'block';
+  }finally{
+    btn.disabled = false; btn.textContent = '✍️ 블로그 글 생성하기';
+  }
+}
+
+function stripMarkers(text){ return text.replace(/==(.+?)==/g,'$1').replace(/\*\*(.+?)\*\*/g,'$1').replace(/__(.+?)__/g,'$1').replace(/##(.+?)##/g,'\n$1\n'); }
+
+function copyPlain(){
+  const title = titles[selectedTitleIdx] || titles[0] || '';
+  const hashtags = document.getElementById('hashtags').textContent;
+  const full = title + '\n\n' + stripMarkers(lastRawBody) + '\n\n' + hashtags;
+  navigator.clipboard.writeText(full);
+}
+async function copyRich(){
+  const title = titles[selectedTitleIdx] || titles[0] || '';
+  const hashtags = document.getElementById('hashtags').textContent;
+  const html = `<h2>${title}</h2>` + renderBody(lastRawBody).replace(/class="kw-hl"/g,'style="background:#FFE477"').replace(/class="kw-b"/g,'style="font-weight:bold"').replace(/class="kw-u"/g,'style="text-decoration:underline"') + `<p>${hashtags}</p>`;
+  const text = title + '\n\n' + stripMarkers(lastRawBody) + '\n\n' + hashtags;
+  try{
+    const item = new ClipboardItem({'text/html': new Blob([html], {type:'text/html'}), 'text/plain': new Blob([text], {type:'text/plain'})});
+    await navigator.clipboard.write([item]);
+  }catch(e){ await navigator.clipboard.writeText(text); }
+}
+function openNaverWrite(){
+  const blogId = document.getElementById('p-blogid').value.trim();
+  const url = blogId ? `https://blog.naver.com/${encodeURIComponent(blogId)}?Redirect=Write` : 'https://blog.naver.com/';
+  window.open(url, '_blank');
+}
+
+async function saveHistory(title, keyword, raw){
+  try{
+    const key = 'post:' + Date.now();
+    await window.storage.set(key, JSON.stringify({title, keyword, raw, mode, date:new Date().toLocaleString('ko-KR')}), false);
+    loadHistory();
+  }catch(e){}
+}
+async function loadHistory(){
+  const wrap = document.getElementById('history-list');
+  try{
+    const listRes = await window.storage.list('post:', false);
+    if(!listRes || !listRes.keys || listRes.keys.length===0){ wrap.innerHTML = '<div class="empty-note">아직 생성한 글이 없어요.</div>'; return; }
+    const keys = listRes.keys.sort().reverse().slice(0,10);
+    wrap.innerHTML = '';
+    for(const k of keys){
+      const r = await window.storage.get(k, false);
+      if(!r) continue;
+      const d = JSON.parse(r.value);
+      const div = document.createElement('div');
+      div.className = 'history-item';
+      div.innerHTML = `<span>${d.title.slice(0,22)}</span><span>${d.date.split(' ')[0]}</span>`;
+      div.onclick = ()=>{
+        const {titles: tl, body, hashtags} = parseOutput(d.raw);
+        lastRawBody = body; lastKeyword = d.keyword;
+        document.getElementById('placeholder').style.display = 'none';
+        renderTitles(tl);
+        document.getElementById('post-title').textContent = tl[0];
+        document.getElementById('post-body').innerHTML = renderBody(body);
+        buildChecklist(body, tl[0], d.keyword);
+        document.getElementById('hashtags').innerHTML = hashtags.map(h=>`<span>${h}</span>`).join('');
+        document.getElementById('result').style.display = 'block';
+      };
+      wrap.appendChild(div);
+    }
+  }catch(e){ wrap.innerHTML = '<div class="empty-note">아직 생성한 글이 없어요.</div>'; }
+}
+
+renderCatChips();
+loadProfile();
+loadHistory();
+</script>
+</body>
+</html>
